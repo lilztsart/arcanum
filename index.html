@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171713">
+  <title>ARCANUM — цифровой архив тайных знаний</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #171713;
+      --panel: #202019;
+      --paper: #e8dfc9;
+      --muted: #a9a18e;
+      --gold: #b69a62;
+      --gold-light: #d3bd8b;
+      --line: rgba(211,189,139,.25);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Manrope", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--paper);
+      font-family: var(--sans); font-size: 14px; line-height: 1.7;
+      background-image: radial-gradient(ellipse at 75% 8%, rgba(116,91,49,.13), transparent 34%),
+                        radial-gradient(ellipse at 10% 55%, rgba(91,83,56,.10), transparent 35%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .topline { height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    header {
+      position: absolute; z-index: 5; top: 3px; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 27px 7.5%; border-bottom: 1px solid rgba(232,223,201,.12);
+    }
+    .brand { display:flex; align-items:center; gap:12px; letter-spacing:.22em; font-size:12px; font-weight:600; }
+    .brand-mark { color:var(--gold-light); font-family:var(--serif); font-size:28px; line-height:1; }
+    nav { display:flex; gap:30px; color:#c8c0ad; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+    nav a { transition: color .2s; }
+    nav a:hover { color:var(--gold-light); }
+    .menu-toggle { display:none; background:none; border:1px solid var(--line); color:var(--paper); padding:7px 11px; }
+    .hero {
+      min-height: 730px; height: 100vh; max-height: 900px; position:relative; overflow:hidden;
+      display:flex; align-items:center; padding:130px 7.5% 80px;
+      background: linear-gradient(90deg, rgba(23,23,19,.98) 0%, rgba(23,23,19,.88) 43%, rgba(23,23,19,.2) 100%),
+        url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2000&q=85') center/cover;
+    }
+    .hero:after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(0deg,var(--bg),transparent 22%,transparent 80%,rgba(23,23,19,.45)); }
+    .hero-content { position:relative; z-index:1; max-width:650px; }
+    .eyebrow { color:var(--gold-light); font-size:10px; letter-spacing:.28em; text-transform:uppercase; display:flex; align-items:center; gap:13px; }
+    .eyebrow:before { content:""; width:35px; height:1px; background:var(--gold); }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { font:500 clamp(62px,8.5vw,116px)/.86 var(--serif); letter-spacing:-.045em; margin:30px 0 25px; }
+    h1 span { color:var(--gold-light); font-style:italic; }
+    .hero-copy { max-width:440px; color:#c3bba9; font-size:13px; line-height:1.9; margin-bottom:34px; }
+    .actions { display:flex; align-items:center; gap:25px; }
+    .button {
+      display:inline-flex; align-items:center; justify-content:center; gap:12px;
+      padding:14px 22px; background:var(--gold); color:#171713; border:1px solid var(--gold);
+      font-size:10px; font-weight:600; letter-spacing:.15em; text-transform:uppercase;
+      transition: .25s; cursor:pointer;
+    }
+    .button:hover { background:transparent; color:var(--gold-light); }
+    .text-link { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--paper); border-bottom:1px solid var(--gold); padding-bottom:5px; }
+    .hero-seal {
+      position:absolute; z-index:1; right:12%; top:26%; width:min(31vw,370px); aspect-ratio:1;
+      border:1px solid rgba(211,189,139,.35); border-radius:50%; display:grid; place-items:center;
+      color:rgba(211,189,139,.7); transform:rotate(-12deg);
+    }
+    .hero-seal:before,.hero-seal:after { content:""; position:absolute; inset:8%; border:1px solid rgba(211,189,139,.28); border-radius:50%; }
+    .hero-seal:after { inset:23%; border-radius:0; transform:rotate(45deg); }
+    .seal-inner { font:400 clamp(75px,12vw,150px)/1 var(--serif); }
+    .seal-caption { position:absolute; bottom:11%; font-size:8px; letter-spacing:.3em; }
+    .scroll-note { position:absolute; z-index:2; bottom:38px; left:7.5%; color:var(--muted); font-size:9px; letter-spacing:.2em; text-transform:uppercase; writing-mode:vertical-rl; }
+    section { padding:110px 7.5%; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:30px; margin-bottom:45px; }
+    .section-head h2 { font:500 clamp(42px,5vw,66px)/.95 var(--serif); margin:17px 0 0; letter-spacing:-.025em; }
+    .section-head p { max-width:330px; color:var(--muted); font-size:12px; margin:0; }
+    .intro { display:grid; grid-template-columns:1fr 1.1fr; gap:10%; align-items:center; background:#1d1d17; }
+    .intro-art {
+      min-height:420px; position:relative; overflow:hidden; background:
+      linear-gradient(0deg,rgba(23,23,19,.35),rgba(23,23,19,.05)),
+      url('https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1000&q=80') center/cover;
+      border:1px solid var(--line);
+    }
+    .intro-art:after { content:""; position:absolute; inset:18px; border:1px solid rgba(211,189,139,.55); }
+    .intro-stamp { position:absolute; z-index:1; bottom:35px; right:35px; width:105px; height:105px; border:1px solid var(--gold); border-radius:50%; display:grid; place-items:center; text-align:center; color:var(--gold-light); font:italic 17px var(--serif); transform:rotate(-12deg); }
+    .intro-copy h2 { font:500 clamp(42px,5vw,62px)/.95 var(--serif); margin:18px 0 25px; }
+    .intro-copy p { color:#bdb5a3; font-size:13px; line-height:2; max-width:520px; }
+    .small-rule { width:55px; height:1px; background:var(--gold); margin:27px 0; }
+    .categories { background:var(--bg); }
+    .category-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+    .category-card {
+      min-height:290px; border:1px solid var(--line); padding:25px 20px; position:relative; overflow:hidden;
+      background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 60%); transition:.3s;
+    }
+    .category-card:hover { border-color:var(--gold); transform:translateY(-5px); background:rgba(182,154,98,.07); }
+    .category-icon { font:400 44px var(--serif); color:var(--gold-light); display:block; margin-bottom:34px; }
+    .category-card h3 { font:500 27px var(--serif); margin:0 0 10px; }
+    .category-card p { color:var(--muted); font-size:11px; line-height:1.8; margin:0; }
+    .card-number { position:absolute; right:17px; top:17px; color:rgba(211,189,139,.45); font-size:9px; letter-spacing:.15em; }
+    .featured { background:#202019; }
+    .featured-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:18px; }
+    .feature-main {
+      min-height:480px; position:relative; display:flex; align-items:end; padding:38px;
+      background:linear-gradient(0deg,rgba(13,13,11,.94),rgba(13,13,11,.05) 75%),
+      url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80') center/cover;
+      border:1px solid var(--line);
+    }
+    .feature-main h3 { font:500 44px/.98 var(--serif); max-width:400px; margin:12px 0; }
+    .feature-main p { color:#c4bba7; font-size:12px; max-width:410px; }
+    .feature-side { display:grid; grid-template-rows:1fr 1fr; gap:18px; }
+    .feature-small { border:1px solid var(--line); padding:27px; display:flex; flex-direction:column; justify-content:space-between; background:#191913; }
+    .feature-small .symbol { font:42px var(--serif); color:var(--gold-light); }
+    .feature-small h3 { font:500 29px var(--serif); margin:10px 0; }
+    .feature-small p { color:var(--muted); font-size:11px; margin:0; max-width:330px; }
+    .article-link { color:var(--gold-light); font-size:9px; letter-spacing:.17em; text-transform:uppercase; margin-top:18px; display:inline-block; }
+    .quote-band { padding:90px 12%; text-align:center; background:#171713; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .quote-mark { color:var(--gold); font:60px var(--serif); line-height:.7; }
+    blockquote { max-width:800px; margin:25px auto 18px; font:italic 34px/1.25 var(--serif); color:#e3d8c0; }
+    .quote-source { color:var(--muted); font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+    .library { background:#202019; }
+    .library-tools { display:flex; gap:10px; align-items:center; margin-bottom:25px; }
+    .search { flex:1; max-width:360px; background:#171713; border:1px solid var(--line); padding:13px 15px; color:var(--paper); outline:none; font:12px var(--sans); }
+    .search:focus { border-color:var(--gold); }
+    .filter { border:1px solid var(--line); color:var(--muted); background:transparent; padding:12px 15px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+    .filter.active,.filter:hover { color:var(--gold-light); border-color:var(--gold); }
+    .archive-list { border-top:1px solid var(--line); }
+    .archive-item { display:grid; grid-template-columns:65px 1fr 130px 24px; align-items:center; gap:20px; padding:20px 8px; border-bottom:1px solid var(--line); transition:.2s; }
+    .archive-item:hover { background:rgba(182,154,98,.045); padding-left:17px; }
+    .archive-item[hidden] { display:none; }
+    .archive-num { color:var(--gold); font:italic 24px var(--serif); }
+    .archive-item h3 { font:500 25px var(--serif); margin:0 0 3px; }
+    .archive-item p { color:var(--muted); font-size:11px; margin:0; }
+    .archive-tag { color:var(--gold-light); font-size:9px; letter-spacing:.13em; text-transform:uppercase; }
+    .arrow { color:var(--gold); font-size:20px; }
+    .newsletter { text-align:center; padding:100px 7.5%; background:linear-gradient(rgba(23,23,19,.9),rgba(23,23,19,.96)),url('https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=1600&q=80') center/cover; }
+    .newsletter h2 { font:500 clamp(42px,5vw,64px)/.95 var(--serif); margin:18px 0; }
+    .newsletter p { color:var(--muted); font-size:12px; max-width:440px; margin:0 auto 28px; }
+    .subscribe { display:flex; max-width:430px; margin:auto; }
+    .subscribe input { flex:1; min-width:0; padding:14px 16px; background:rgba(23,23,19,.8); border:1px solid var(--line); color:var(--paper); outline:none; font:12px var(--sans); }
+    .subscribe button { border:1px solid var(--gold); background:var(--gold); color:#171713; padding:0 20px; font-size:9px; letter-spacing:.13em; text-transform:uppercase; cursor:pointer; }
+    #form-message { min-height:20px; color:var(--gold-light); font-size:11px; margin-top:14px; }
+    footer { display:flex; justify-content:space-between; gap:25px; align-items:center; padding:27px 7.5%; color:var(--muted); font-size:10px; border-top:1px solid var(--line); }
+    footer .brand { color:var(--paper); }
+    .disclaimer { max-width:420px; text-align:right; line-height:1.7; }
+    .modal { position:fixed; z-index:20; inset:0; background:rgba(0,0,0,.78); display:none; place-items:center; padding:20px; }
+    .modal.open { display:grid; }
+    .modal-box { width:min(560px,100%); background:#202019; border:1px solid var(--gold); padding:38px; position:relative; }
+    .modal-close { position:absolute; top:12px; right:15px; border:0; background:none; color:var(--gold-light); font-size:24px; cursor:pointer; }
+    .modal-box h3 { font:500 36px var(--serif); margin:10px 0; }
+    .modal-box p { color:#c0b7a4; font-size:12px; line-height:1.9; }
+    @media(max-width:900px) {
+      header { padding:22px 5%; }
+      nav { gap:15px; font-size:9px; }
+      .hero { padding-left:6%; }
+      .hero-seal { right:5%; opacity:.55; }
+      section { padding:85px 6%; }
+      .category-grid { grid-template-columns:repeat(3,1fr); }
+      .intro { gap:6%; }
+    }
+    @media(max-width:650px) {
+      header { position:absolute; }
+      nav { display:none; position:absolute; top:72px; left:0; right:0; padding:22px 6%; background:#1b1b15; flex-direction:column; border-bottom:1px solid var(--line); }
+      nav.open { display:flex; }
+      .menu-toggle { display:block; }
+      .hero { min-height:690px; height:auto; padding:155px 7% 100px; background-position:60% center; }
+      .hero-seal { width:220px; top:auto; bottom:80px; right:-55px; opacity:.28; }
+      .hero-copy { max-width:360px; }
+      .scroll-note { display:none; }
+      section { padding:75px 7%; }
+      .section-head { display:block; }
+      .section-head p { margin-top:20px; }
+      .intro { grid-template-columns:1fr; }
+      .intro-art { min-height:300px; order:2; }
+      .category-grid { grid-template-columns:repeat(2,1fr); }
+      .category-card { min-height:250px; padding:20px 16px; }
+      .featured-grid { grid-template-columns:1fr; }
+      .feature-main { min-height:400px; padding:25px; }
+      .feature-side { grid-template-rows:auto; }
+      .feature-small { min-height:210px; }
+      blockquote { font-size:27px; }
+      .library-tools { flex-wrap:wrap; }
+      .search { max-width:none; flex-basis:100%; }
+      .archive-item { grid-template-columns:36px 1fr 18px; gap:12px; }
+      .archive-tag { display:none; }
+      .archive-item h3 { font-size:22px; }
+      .subscribe { flex-direction:column; gap:8px; }
+      .subscribe button { padding:14px; }
+      footer { flex-direction:column; align-items:flex-start; }
+      .disclaimer { text-align:left; }
+    }
+    @media(max-width:390px) { .category-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="topline"></div>
+  <header>
+    <a class="brand" href="#home"><span class="brand-mark">✳</span> ARCANUM</a>
+    <nav id="main-nav">
+      <a href="#about">Об архиве</a><a href="#directions">Направления</a><a href="#materials">Материалы</a><a href="#library">Библиотека</a>
+    </nav>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Открыть меню">☰</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <div class="eyebrow">Цифровой архив тайных знаний</div>
+        <h1>За гранью<br><span>видимого</span></h1>
+        <p class="hero-copy">Исследуйте историю эзотерических учений, язык древних символов и идеи, которые на протяжении веков пытались объяснить устройство мира.</p>
+        <div class="actions">
+          <a class="button" href="#directions">Открыть архив <span>↗</span></a>
+          <a class="text-link" href="#about">Узнать о проекте</a>
+        </div>
+      </div>
+      <div class="hero-seal" aria-hidden="true"><div class="seal-inner">☉</div><div class="seal-caption">VERITAS · LUX · MYSTERIUM</div></div>
+      <div class="scroll-note">Прокрутите, чтобы исследовать</div>
+    </section>
+
+    <section class="intro" id="about">
+      <div class="intro-art"><div class="intro-stamp">Scientia<br>Arcana</div></div>
+      <div class="intro-copy">
+        <div class="eyebrow">01 / О проекте</div>
+        <h2>Знание — это<br><em>путь исследования</em></h2>
+        <p>ARCANUM — цифровое пространство для знакомства с эзотерическими и мистическими традициями разных эпох. Здесь собраны материалы об алхимии, астрологии, герметизме, символике и философских представлениях о скрытых закономерностях мира.</p>
+        <p>Мы рассматриваем эти учения как часть истории культуры и человеческой мысли: изучаем их происхождение, тексты, образы и влияние на искусство и общество.</p>
+        <div class="small-rule"></div>
+        <a class="text-link" href="#library">Перейти к коллекции →</a>
+      </div>
+    </section>
+
+    <section class="categories" id="directions">
+      <div class="section-head">
+        <div><div class="eyebrow">02 / Карта знаний</div><h2>Пять направлений<br>исследования</h2></div>
+        <p>Каждое направление открывает отдельную систему образов, идей и способов осмысления мира.</p>
+      </div>
+      <div class="category-grid">
+        <a class="category-card" href="#library" data-filter-link="alchemy">
+          <span class="card-number">01</span><span class="category-icon">♁</span>
+          <h3>Алхимия</h3><p>История трансмутации, философский камень и символический язык алхимических трактатов.</p>
+        </a>
+        <a class="category-card" href="#library" data-filter-link="astrology">
+          <span class="card-number">02</span><span class="category-icon">☾</span>
+          <h3>Астрология</h3><p>Небесная символика, зодиакальные системы и исторические представления о космосе.</p>
+        </a>
+        <a class="category-card" href="#library" data-filter-link="symbols">
+          <span class="card-number">03</span><span class="category-icon">✧</span>
+          <h3>Символы</h3><p>Знаки, архетипические образы и их значения в разных культурных традициях.</p>
+        </a>
+        <a class="category-card" href="#library" data-filter-link="hermeticism">
+          <span class="card-number">04</span><span class="category-icon">☿</span>
+          <h3>Герметизм</h3><p>Философские тексты, представления о природе мира и традиция Гермеса Трисмегиста.</p>
+        </a>
+        <a class="category-card" href="#library" data-filter-link="traditions">
+          <span class="card-number">05</span><span class="category-icon">✺</span>
+          <h3>Традиции</h3><p>Мистические школы, ритуалы и духовные практики в историческом контексте.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="featured" id="materials">
+      <div class="section-head">
+        <div><div class="eyebrow">03 / Избранное</div><h2>Следы древних<br>традиций</h2></div>
+        <p>Материалы, с которых можно начать знакомство с историей эзотерической мысли.</p>
+      </div>
+      <div class="featured-grid">
+        <article class="feature-main">
+          <div>
+            <div class="eyebrow">Исследование · Алхимия</div>
+            <h3>В поисках философского камня</h3>
+            <p>Как алхимия соединяла практические опыты, натурфилософию и представления о духовном преобразовании.</p>
+            <a class="article-link" href="#library" data-open-article="stone">Читать материал ↗</a>
+          </div>
+        </article>
+        <div class="feature-side">
+          <article class="feature-small">
+            <div><span class="symbol">☉</span><div class="eyebrow">Символика · Солнце</div><h3>Язык универсальных образов</h3><p>Почему солнечный знак встречается в мифах, религиозных системах и алхимических изображениях?</p></div>
+            <a class="article-link" href="#library" data-open-article="sun">Исследовать символ ↗</a>
+          </article>
+          <article class="feature-small">
+            <div><span class="symbol">☿</span><div class="eyebrow">Философия · Герметизм</div><h3>Наследие Гермеса</h3><p>Знакомство с корпусом герметических текстов и его влиянием на европейскую мысль.</p></div>
+            <a class="article-link" href="#library" data-open-article="hermes">Открыть заметку ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="quote-band">
+      <div class="quote-mark">“</div>
+      <blockquote>«То, что внизу, подобно тому, что вверху».</blockquote>
+      <div class="quote-source">Изречение, традиционно связываемое с герметической традицией</div>
+    </div>
+
+    <section class="library" id="library">
+      <div class="section-head">
+        <div><div class="eyebrow">04 / Каталог</div><h2>Библиотека архива</h2></div>
+        <p>Выберите тему или воспользуйтесь поиском, чтобы найти материал в коллекции.</p>
+      </div>
+      <div class="library-tools">
+        <input class="search" id="search" type="search" placeholder="Поиск по архиву..." aria-label="Поиск по архиву">
+        <button class="filter active" data-filter="all">Все материалы</button>
+        <button class="filter" data-filter="alchemy">Алхимия</button>
+        <button class="filter" data-filter="astrology">Астрология</button>
+        <button class="filter" data-filter="symbols">Символы</button>
+        <button class="filter" data-filter="hermeticism">Герметизм</button>
+        <button class="filter" data-filter="traditions">Традиции</button>
+      </div>
+      <div class="archive-list" id="archive-list">
+        <article class="archive-item" data-category="alchemy" data-title="Философский камень алхимия">
+          <span class="archive-num">01</span><div><h3>Философский камень: миф и идея</h3><p>Алхимические поиски, тексты и символика трансформации.</p></div><span class="archive-tag">Алхимия</span><span class="arrow">↗</span>
+        </article>
+        <article class="archive-item" data-category="astrology" data-title="Зодиак история астрология">
+          <span class="archive-num">02</span><div><h3>Зодиакальный круг в истории</h3><p>Формирование зодиакальных систем в древних культурах.</p></div><span class="archive-tag">Астрология</span><span class="arrow">↗</span>
+        </article>
+        <article class="archive-item" data-category="symbols" data-title="Символика лабиринт знак">
+          <span class="archive-num">03</span><div><h3>Лабиринт как символ пути</h3><p>Образ лабиринта в мифологии, искусстве и ритуале.</p></div><span class="archive-tag">Символы</span><span class="arrow">↗</span>
+        </article>
+        <article class="archive-item" data-category="hermeticism" data-title="Герметический корпус Гермес Трисмегист">
+          <span class="archive-num">04</span><div><h3>Герметический корпус</h3><p>Тексты, приписываемые Гермесу Трисмегисту, и их контекст.</p></div><span class="archive-tag">Герметизм</span><span class="arrow">↗</span>
+        </article>
+        <article class="archive-item" data-category="traditions" data-title="Мистические традиции каббала суфизм">
+          <span class="archive-num">05</span><div><h3>Мистические традиции мира</h3><p>Разнообразие духовных школ и способов познания.</p></div><span class="archive-tag">Традиции</span><span class="arrow">↗</span>
+        </article>
+        <article class="archive-item" data-category="alchemy" data-title="Три принципа алхимии сера ртуть соль">
+          <span class="archive-num">06</span><div><h3>Сера, ртуть и соль</h3><p>Три принципа в европейской алхимической символике.</p></div><span class="archive-tag">Алхимия</span><span class="arrow">↗</span>
+        </article>
+      </div>
+      <p id="no-results" style="display:none;color:var(--muted);font-size:12px;padding:25px 0;">По вашему запросу ничего не найдено.</p>
+    </section>
+
+    <section class="newsletter">
+      <div class="eyebrow" style="justify-content:center">Письма из архива</div>
+      <h2>Оставайтесь<br><em>любознательными</em></h2>
+      <p>Подпишитесь на условную рассылку проекта, чтобы следить за новыми материалами и тематическими подборками.</p>
+      <form class="subscribe" id="subscribe-form">
+        <input type="email" placeholder="Ваш электронный адрес" aria-label="Электронная почта" required>
+        <button type="submit">Подписаться</button>
+      </form>
+      <div id="form-message" role="status"></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#home"><span class="brand-mark">✳</span> ARCANUM</a>
+    <div>© 2026 ARCANUM · Цифровой архив</div>
+    <div class="disclaimer">Образовательный концепт-проект. Материалы посвящены истории идей и культурных традиций, а не подтверждению сверхъестественных утверждений.</div>
+  </footer>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
+      <div class="eyebrow">Материал архива</div>
+      <h3 id="modal-title">Заголовок</h3>
+      <p id="modal-text"></p>
+      <button class="button" id="modal-ok">Вернуться в архив</button>
+    </div>
+  </div>
+
+  <script>
+    const nav = document.getElementById('main-nav');
+    document.getElementById('menu-toggle').addEventListener('click', () => nav.classList.toggle('open'));
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => nav.classList.remove('open')));
+
+    const filterButtons = document.querySelectorAll('.filter');
+    const items = [...document.querySelectorAll('.archive-item')];
+    const search = document.getElementById('search');
+    let activeFilter = 'all';
+
+    function updateArchive() {
+      const term = search.value.trim().toLocaleLowerCase('ru');
+      let visible = 0;
+      items.forEach(item => {
+        const matchesFilter = activeFilter === 'all' || item.dataset.category === activeFilter;
+        const matchesSearch = (item.dataset.title + ' ' + item.innerText).toLocaleLowerCase('ru').includes(term);
+        item.hidden = !(matchesFilter && matchesSearch);
+        if (!item.hidden) visible++;
+      });
+      document.getElementById('no-results').style.display = visible ? 'none' : 'block';
+    }
+    filterButtons.forEach(button => button.addEventListener('click', () => {
+      filterButtons.forEach(b => b.classList.remove('active'));
+      button.classList.add('active');
+      activeFilter = button.dataset.filter;
+      updateArchive();
+    }));
+    search.addEventListener('input', updateArchive);
+
+    document.querySelectorAll('[data-filter-link]').forEach(link => link.addEventListener('click', () => {
+      activeFilter = link.dataset.filterLink;
+      filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === activeFilter));
+      updateArchive();
+    }));
+
+    const articleContent = {
+      stone: ['Философский камень: миф и идея', 'Философский камень — один из центральных образов европейской алхимической традиции. В разных текстах он связывался с совершенствованием материи, получением золота и поиском универсального средства. Наряду с практическими опытами алхимики использовали язык духовного и философского преобразования. Историки рассматривают эти представления в контексте натурфилософии, ремесленных знаний и религиозной культуры своего времени.'],
+      sun: ['Солнце как символ', 'Солнечный образ встречается в мифологиях и религиозных системах многих обществ. Он мог обозначать свет, жизненную силу, порядок, власть или циклическое обновление. Значение символа не было единым: оно менялось в зависимости от эпохи, культуры и конкретного источника.'],
+      hermes: ['Наследие Гермеса', 'Герметическими называют тексты поздней античности, связанные с фигурой Гермеса Трисмегиста. Они объединяют философские, космологические и религиозные рассуждения. В эпоху Возрождения эти сочинения получили новое распространение и повлияли на европейскую интеллектуальную историю.']
+    };
+    const modal = document.getElementById('modal');
+    function openModal(key) {
+      const data = articleContent[key];
+      if (!data) return;
+      document.getElementById('modal-title').textContent = data[0];
+      document.getElementById('modal-text').textContent = data[1];
+      modal.classList.add('open');
+    }
+    document.querySelectorAll('[data-open-article]').forEach(link => link.addEventListener('click', () => openModal(link.dataset.openArticle)));
+    document.querySelectorAll('.archive-item').forEach((item, index) => item.addEventListener('click', () => {
+      const title = item.querySelector('h3').textContent;
+      const description = item.querySelector('p').textContent;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-text').textContent = description + ' Полная статья может быть добавлена в следующей версии цифрового архива.';
+      modal.classList.add('open');
+    }));
+    function closeModal() { modal.classList.remove('open'); }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-ok').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    document.getElementById('subscribe-form').addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('form-message').textContent = 'Спасибо! Это демонстрационная форма — данные никуда не отправляются.';
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
